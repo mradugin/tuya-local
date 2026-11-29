@@ -33,9 +33,6 @@ entities:
             value: paused
           - dps_val: STOP
             value: charged
-      - id: 102
-        type: json
-        name: metrics
       - id: 103
         type: string
         optional: true
@@ -52,6 +49,253 @@ entities:
         type: integer
         optional: true
         name: product_variant
+  - entity: sensor
+    class: voltage
+    translation_key: voltage_x
+    translation_placeholders:
+      x: L1
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: V
+        json_path: L1.0
+        mapping:
+          - scale: 10
+  - entity: sensor
+    class: current
+    translation_key: current_x
+    translation_placeholders:
+      x: L1
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: A
+        json_path: L1.1
+        mapping:
+          - scale: 10
+  - entity: sensor
+    class: power
+    translation_key: power_x
+    translation_placeholders:
+      x: L1
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: kW
+        json_path: L1.2
+        mapping:
+          - scale: 10
+  - entity: sensor
+    class: voltage
+    translation_key: voltage_x
+    translation_placeholders:
+      x: L2
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: V
+        json_path: L2.0
+        mapping:
+          - scale: 10
+  - entity: sensor
+    class: current
+    translation_key: current_x
+    translation_placeholders:
+      x: L2
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: A
+        json_path: L2.1
+        mapping:
+          - scale: 10
+  - entity: sensor
+    class: power
+    translation_key: power_x
+    translation_placeholders:
+      x: L2
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: kW
+        json_path: L2.2
+        mapping:
+          - scale: 10
+  - entity: sensor
+    class: voltage
+    translation_key: voltage_x
+    translation_placeholders:
+      x: L3
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: V
+        json_path: L3.0
+        mapping:
+          - scale: 10
+  - entity: sensor
+    class: current
+    translation_key: current_x
+    translation_placeholders:
+      x: L3
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: A
+        json_path: L3.1
+        mapping:
+          - scale: 10
+  - entity: sensor
+    class: power
+    translation_key: power_x
+    translation_placeholders:
+      x: L3
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: kW
+        json_path: L3.2
+        mapping:
+          - scale: 10
+  - entity: sensor
+    class: power
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: kW
+        json_path: p
+        mapping:
+          - scale: 10
+  - entity: sensor
+    class: temperature
+    category: diagnostic
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: C
+        json_path: t
+        mapping:
+          - scale: 10
+  - entity: sensor
+    name: Charging session duration
+    class: duration
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: measurement
+        unit: min
+        json_path: d
+        mapping:
+          - scale: 600
+  - entity: sensor
+    name: Charging session energy
+    class: energy
+    dps:
+      - id: 102
+        type: integer
+        name: sensor
+        optional: true
+        class: total_increasing
+        unit: kWh
+        json_path: e
+        mapping:
+          - scale: 10
+  - entity: sensor
+    name: CP voltage
+    class: voltage
+    category: diagnostic
+    dps:
+      - id: 106
+        type: float
+        name: sensor
+        optional: true
+        class: measurement
+        unit: V
+        precision: 1
+        json_path: cp
+  - entity: sensor
+    name: Total energy charged
+    class: energy
+    category: diagnostic
+    dps:
+      - id: 106
+        type: integer
+        name: sensor
+        optional: true
+        class: total_increasing
+        unit: kWh
+        json_path: e
+        mapping:
+          - scale: 10
+  - entity: sensor
+    name: Charging sessions
+    icon: "mdi:counter"
+    category: diagnostic
+    dps:
+      - id: 106
+        type: integer
+        name: sensor
+        optional: true
+        class: total_increasing
+        precision: 0
+        json_path: t
+        mapping:
+          - scale: 10
+  - entity: sensor
+    name: Firmware version
+    icon: "mdi:chip"
+    category: diagnostic
+    dps:
+      - id: 106
+        type: string
+        name: sensor
+        optional: true
+        json_path: fv
+  - entity: sensor
+    name: Protection type
+    icon: "mdi:shield-check"
+    category: diagnostic
+    dps:
+      - id: 106
+        type: string
+        name: sensor
+        optional: true
+        json_path: r
   - entity: button
     name: Charge
     icon: "mdi:ev-station"
@@ -98,11 +342,18 @@ entities:
         name: value
         unit: A
         range:
-          min: 1
+          min: 6
           max: 1000
-      - id: 152
+      - id: 107
         type: integer
+        optional: true
+        name: minimum
+        json_path: "0"
+      - id: 107
+        type: integer
+        optional: true
         name: maximum
+        json_path: "-1"
       - id: 107
         type: string
         name: steps
@@ -116,12 +367,13 @@ entities:
         name: value
         unit: A
         range:
-          min: 1
+          min: 6
           max: 1000
   - entity: select
     name: Plug in action
     icon: "mdi:ev-plug-type2"
     category: config
+    hidden: unavailable
     dps:
       - id: 154
         type: integer
@@ -134,6 +386,14 @@ entities:
             value: Charge
           - dps_val: 2
             value: Idle
+      - id: 154
+        type: integer
+        optional: true
+        name: available
+        mapping:
+          - dps_val: null
+            value: false
+          - value: true
   - entity: switch
     name: NFC
     icon: "mdi:nfc"
@@ -182,6 +442,62 @@ entities:
       - id: 106
         type: string
         name: value
+  - entity: select
+    name: Charging mode
+    icon: "mdi:ev-station"
+    dps:
+      - id: 151
+        type: integer
+        optional: true
+        name: option
+        json_path: m
+        json_writable: true
+        mapping:
+          - dps_val: 0
+            value: Immediate
+          - dps_val: 1
+            value: Delayed
+          - dps_val: 2
+            value: Scheduled
+  - entity: time
+    name: Schedule start
+    category: config
+    icon: "mdi:clock-start"
+    dps:
+      - id: 151
+        type: string
+        optional: true
+        name: hms
+        json_path: ss
+        json_writable: true
+  - entity: time
+    name: Schedule end
+    category: config
+    icon: "mdi:clock-end"
+    dps:
+      - id: 151
+        type: string
+        optional: true
+        name: hms
+        json_path: se
+        json_writable: true
+  - entity: number
+    name: Charging delay
+    category: config
+    icon: "mdi:timer-outline"
+    dps:
+      - id: 151
+        type: integer
+        optional: true
+        name: value
+        json_path: dt
+        json_writable: true
+        unit: h
+        range:
+          min: 0
+          max: 48
+        mapping:
+          - scale: 2
   - entity: text
     name: Charge mode
     category: config
