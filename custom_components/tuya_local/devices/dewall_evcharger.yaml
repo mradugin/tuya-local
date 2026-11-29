@@ -459,8 +459,6 @@ entities:
             value: Delayed
           - dps_val: 2
             value: Scheduled
-          - dps_val: 3
-            value: Manual
       - id: 151
         type: string
         optional: true
