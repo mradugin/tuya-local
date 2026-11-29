@@ -459,23 +459,6 @@ entities:
             value: Delayed
           - dps_val: 2
             value: Scheduled
-      - id: 151
-        type: string
-        optional: true
-        name: schedule_start
-        json_path: ss
-      - id: 151
-        type: string
-        optional: true
-        name: schedule_end
-        json_path: se
-      - id: 151
-        type: integer
-        optional: true
-        name: delay
-        json_path: dt
-        mapping:
-          - scale: 2
   - entity: time
     name: Schedule start
     category: config
