@@ -342,11 +342,18 @@ entities:
         name: value
         unit: A
         range:
-          min: 1
+          min: 6
           max: 1000
-      - id: 152
+      - id: 107
         type: integer
+        optional: true
+        name: minimum
+        json_path: "0"
+      - id: 107
+        type: integer
+        optional: true
         name: maximum
+        json_path: "-1"
       - id: 107
         type: string
         name: steps
@@ -360,7 +367,7 @@ entities:
         name: value
         unit: A
         range:
-          min: 1
+          min: 6
           max: 1000
   - entity: select
     name: Plug in action
@@ -467,6 +474,30 @@ entities:
         optional: true
         name: delay
         json_path: dt
+        mapping:
+          - scale: 2
+  - entity: time
+    name: Schedule start
+    category: config
+    icon: "mdi:clock-start"
+    dps:
+      - id: 151
+        type: string
+        optional: true
+        name: hms
+        json_path: ss
+        json_writable: true
+  - entity: time
+    name: Schedule end
+    category: config
+    icon: "mdi:clock-end"
+    dps:
+      - id: 151
+        type: string
+        optional: true
+        name: hms
+        json_path: se
+        json_writable: true
   - entity: number
     name: Charging delay
     category: config
@@ -478,9 +509,12 @@ entities:
         name: value
         json_path: dt
         json_writable: true
+        unit: h
         range:
           min: 0
-          max: 1440
+          max: 48
+        mapping:
+          - scale: 2
   - entity: text
     name: Charge mode
     category: config
