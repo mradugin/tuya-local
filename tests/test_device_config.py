@@ -127,6 +127,7 @@ DP_SCHEMA = vol.Schema(
         vol.Optional("endianness"): vol.In(["little"]),
         vol.Optional("mask_signed"): True,
         vol.Optional("json_path"): str,
+        vol.Optional("json_writable"): True,
     }
 )
 ENTITY_SCHEMA = vol.Schema(
@@ -924,6 +925,182 @@ def test_dp_with_key_is_readonly(mocker):
     }
     cfg = TuyaDpsConfig(mock_entity, mock_config)
     assert cfg.readonly is True
+
+
+def test_dp_with_json_path_and_json_writable_is_writable(mocker):
+    """Test that json_writable makes a json_path dp writable."""
+    mock_entity = mocker.MagicMock()
+    mock_config = {
+        "id": "1",
+        "name": "test",
+        "type": "integer",
+        "json_path": "m",
+        "json_writable": True,
+    }
+    cfg = TuyaDpsConfig(mock_entity, mock_config)
+    assert cfg.readonly is False
+
+
+def test_readonly_overrides_json_writable(mocker):
+    """Test that an explicit readonly wins over json_writable."""
+    mock_entity = mocker.MagicMock()
+    mock_config = {
+        "id": "1",
+        "name": "test",
+        "type": "integer",
+        "json_path": "m",
+        "json_writable": True,
+        "readonly": True,
+    }
+    cfg = TuyaDpsConfig(mock_entity, mock_config)
+    assert cfg.readonly is True
+
+
+def test_setting_json_path_without_json_writable_does_nothing(mocker):
+    """Test that a read-only json_path dp returns no values to set."""
+    mock_entity = mocker.MagicMock()
+    mock_config = {
+        "id": "1",
+        "name": "test",
+        "type": "integer",
+        "json_path": "m",
+    }
+    mock_device = mocker.MagicMock()
+    mock_device.get_property.return_value = '{"m":2,"dt":0}'
+    cfg = TuyaDpsConfig(mock_entity, mock_config)
+    assert cfg.get_values_to_set(mock_device, 0) == {}
+
+
+def test_setting_json_path_replaces_only_that_field(mocker):
+    """Test that setting a json_path dp keeps other fields and their order."""
+    mock_entity = mocker.MagicMock()
+    mock_config = {
+        "id": "1",
+        "name": "test",
+        "type": "integer",
+        "json_path": "m",
+        "json_writable": True,
+        "mapping": [
+            {"dps_val": 0, "value": "immediate"},
+            {"dps_val": 1, "value": "manual"},
+            {"dps_val": 2, "value": "scheduled"},
+        ],
+    }
+    mock_device = mocker.MagicMock()
+    mock_device.get_property.return_value = (
+        '{"m": 2, "dt": 0, "ss": "02:00", "se": "06:00"}'
+    )
+    cfg = TuyaDpsConfig(mock_entity, mock_config)
+    assert cfg.get_value(mock_device) == "scheduled"
+    assert cfg.get_values_to_set(mock_device, "immediate") == {
+        "1": '{"m":0,"dt":0,"ss":"02:00","se":"06:00"}'
+    }
+
+
+def test_setting_json_path_string_field(mocker):
+    """Test that a string field in a json dp can be set."""
+    mock_entity = mocker.MagicMock()
+    mock_config = {
+        "id": "1",
+        "name": "test",
+        "type": "string",
+        "json_path": "ss",
+        "json_writable": True,
+    }
+    mock_device = mocker.MagicMock()
+    mock_device.get_property.return_value = '{"m":2,"ss":"02:00","se":"06:00"}'
+    cfg = TuyaDpsConfig(mock_entity, mock_config)
+    assert cfg.get_values_to_set(mock_device, "23:30") == {
+        "1": '{"m":2,"ss":"23:30","se":"06:00"}'
+    }
+
+
+def test_setting_json_path_uses_pending_value(mocker):
+    """Test that a pending value for the same dp is used as the base, so
+    multiple fields can be set together."""
+    mock_entity = mocker.MagicMock()
+    mock_device = mocker.MagicMock()
+    mock_device.get_property.return_value = '{"ss":"02:00","se":"06:00"}'
+    start = TuyaDpsConfig(
+        mock_entity,
+        {
+            "id": "1",
+            "name": "start",
+            "type": "string",
+            "json_path": "ss",
+            "json_writable": True,
+        },
+    )
+    end = TuyaDpsConfig(
+        mock_entity,
+        {
+            "id": "1",
+            "name": "end",
+            "type": "string",
+            "json_path": "se",
+            "json_writable": True,
+        },
+    )
+    pending = start.get_values_to_set(mock_device, "22:00")
+    assert end.get_values_to_set(mock_device, "07:00", pending) == {
+        "1": '{"ss":"22:00","se":"07:00"}'
+    }
+
+
+def test_setting_json_path_array_index_with_scale(mocker):
+    """Test that scaling is applied and array items can be set."""
+    mock_entity = mocker.MagicMock()
+    mock_config = {
+        "id": "1",
+        "name": "test",
+        "type": "integer",
+        "json_path": "L1.1",
+        "json_writable": True,
+        "mapping": [{"scale": 10}],
+    }
+    mock_device = mocker.MagicMock()
+    mock_device.get_property.return_value = '{"L1":[2300,120,27]}'
+    cfg = TuyaDpsConfig(mock_entity, mock_config)
+    assert cfg.get_values_to_set(mock_device, 16) == {"1": '{"L1":[2300,160,27]}'}
+
+
+def test_setting_json_path_keeps_string_representation(mocker):
+    """Test that a number the device reports as a string stays a string."""
+    mock_entity = mocker.MagicMock()
+    mock_config = {
+        "id": "1",
+        "name": "test",
+        "type": "integer",
+        "json_path": "t",
+        "json_writable": True,
+    }
+    mock_device = mocker.MagicMock()
+    mock_device.get_property.return_value = '{"t":"350","e":"6285"}'
+    cfg = TuyaDpsConfig(mock_entity, mock_config)
+    assert cfg.get_value(mock_device) == 350
+    assert cfg.get_values_to_set(mock_device, 400) == {"1": '{"t":"400","e":"6285"}'}
+
+
+@pytest.mark.parametrize(
+    "current",
+    [None, "not json", '{"dt":0}', "[1, 2]"],
+)
+def test_setting_json_path_refuses_unknown_base(mocker, current):
+    """Test that the write is refused if the current value is unknown,
+    invalid, or does not contain the field."""
+    mock_entity = mocker.MagicMock()
+    mock_config = {
+        "id": "1",
+        "name": "test",
+        "type": "integer",
+        "json_path": "m",
+        "json_writable": True,
+    }
+    mock_device = mocker.MagicMock()
+    mock_device.get_property.return_value = current
+    cfg = TuyaDpsConfig(mock_entity, mock_config)
+    with pytest.raises(ValueError):
+        cfg.get_values_to_set(mock_device, 0)
 
 
 def test_match_type_without_json_path(mocker):

@@ -313,7 +313,13 @@ For base64 and hex types, set this to true if you need to extract a signed integ
 
 *Optional.*
 
-For a dp whose underlying raw value (typically from another dp of `json` type sharing the same `id`) is a JSON-encoded object or array, this extracts a single value from it using a dot-separated path, eg `L1.0` for the first item of an `L1` array, or `info.fv` for the `fv` field of an `info` object. This is not a full JSONPath implementation - only plain dot-separated field names and numeric array indices are supported, no wildcards, filters or slices. The `type` of the dp should be set to the type of the extracted value (not `json`). Dps using `json_path` are automatically read-only, since only the whole underlying value could be written back, not the individual field.
+For a dp whose underlying raw value (typically from another dp of `json` type sharing the same `id`) is a JSON-encoded object or array, this extracts a single value from it using a dot-separated path, eg `L1.0` for the first item of an `L1` array, or `info.fv` for the `fv` field of an `info` object. This is not a full JSONPath implementation - only plain dot-separated field names and numeric array indices are supported, no wildcards, filters or slices. The `type` of the dp should be set to the type of the extracted value (not `json`). Dps using `json_path` are read-only by default, since the device only accepts the whole underlying value, not the individual field. Set `json_writable` (below) to allow writing.
+
+### `json_writable`
+
+*Optional, default false.*
+
+Set to `true` on a dp with `json_path` to make it writable. When a new value is set, the current json value of the dp is read (including any values already pending to be sent), the field at `json_path` is replaced, and the whole json string is sent back to the device, leaving all other fields unchanged. The field must already be present in the device's current value; if the current value is unknown or not valid json, the write is refused. The field keeps the json type the device uses for it (eg a number reported as a string will be written back as a string), and the result is written in compact form without spaces.
 
 ## Mapping Rules
 

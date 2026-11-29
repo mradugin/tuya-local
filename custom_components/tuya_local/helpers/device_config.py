@@ -517,19 +517,47 @@ class TuyaDpsConfig:
             _LOGGER.warning("%s: dp %s is not valid json", self.name, self.id)
             return None
         for part in json_path.split("."):
-            if isinstance(value, list):
-                try:
-                    idx = int(part)
-                except ValueError:
-                    idx = -1
-                if idx < 0 or idx >= len(value):
-                    return None
-                value = value[idx]
-            elif isinstance(value, dict) and part in value:
-                value = value[part]
-            else:
+            key = _json_key(value, part)
+            if key is None:
                 return None
+            value = value[key]
         return value
+
+    def _set_json_value(self, result, device, pending_map):
+        """Return the underlying json string of this dp with the field at
+        `json_path` replaced by result, leaving all other fields as they
+        were. Values already pending for this dp are used as the base, so
+        that multiple fields can be updated together."""
+        if self.id in pending_map:
+            raw = pending_map[self.id]
+        else:
+            raw = device.get_property(self.id)
+        if not isinstance(raw, str):
+            raise ValueError(
+                f"{self.name}: cannot update {self.json_path} in unknown dp {self.id}"
+            )
+        try:
+            data = json.loads(raw)
+        except ValueError as e:
+            raise ValueError(f"{self.name}: dp {self.id} is not valid json") from e
+
+        container = None
+        key = None
+        value = data
+        for part in self.json_path.split("."):
+            key = _json_key(value, part)
+            if key is None:
+                raise ValueError(
+                    f"{self.name}: {self.json_path} not found in dp {self.id}"
+                )
+            container = value
+            value = value[key]
+
+        # Keep the representation the device uses for this field
+        if isinstance(value, str) and not isinstance(result, str):
+            result = str(result)
+        container[key] = result
+        return json.dumps(data, separators=(",", ":"))
 
     def get_value(self, device):
         """Return the value of the dps from the given device."""
@@ -772,7 +800,9 @@ class TuyaDpsConfig:
 
     @property
     def readonly(self):
-        return self._config.get("readonly", False) or self.json_path is not None
+        return self._config.get("readonly", False) or (
+            self.json_path is not None and not self._config.get("json_writable", False)
+        )
 
     def invalid_for(self, value, device):
         mapping = self._find_map_for_value(value, device)
@@ -1044,7 +1074,7 @@ class TuyaDpsConfig:
         #     config. This variant covers the same values on each dp, and
         #     the redirect should be followed first (typically conditional
         #     on the dps_val being None).
-        current_value = device.get_property(self.id)
+        current_value = self._dps_value(device)
         current_mapping = self._find_map_for_dps(current_value, device)
         mapping = self._find_map_for_value(value, device)
         # Case 2 above: there is no value specific mapping, but based on
@@ -1206,7 +1236,10 @@ class TuyaDpsConfig:
                 result = (current_value & ~mask) | (mask & int(result * mask_scale))
                 result = self.encode_value(result.to_bytes(length, endianness))
 
-        dps_map[self.id] = self._correct_type(result)
+        result = self._correct_type(result)
+        if self.json_path:
+            result = self._set_json_value(result, device, pending_map)
+        dps_map[self.id] = result
         return dps_map
 
     def icon_rule(self, device):
@@ -1222,6 +1255,20 @@ class TuyaDpsConfig:
                 priority = cond.get("icon_priority", 10 if icon else 100)
 
         return {"priority": priority, "icon": icon}
+
+
+def _json_key(container, part):
+    """Return the key or index to look up part of a json_path in container,
+    or None if it is not present."""
+    if isinstance(container, list):
+        try:
+            idx = int(part)
+        except ValueError:
+            return None
+        return idx if 0 <= idx < len(container) else None
+    if isinstance(container, dict) and part in container:
+        return part
+    return None
 
 
 def available_configs():

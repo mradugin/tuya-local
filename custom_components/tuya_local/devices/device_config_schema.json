@@ -230,7 +230,11 @@
                                 "json_path": {
                                     "type": "string",
                                     "pattern": "^[a-zA-Z0-9_]+(\\.[a-zA-Z0-9_]+)*$",
-                                    "description": "A dot-separated path used to extract a single value from a DP whose raw value is a JSON-encoded object or array (e.g. 'L1.0' for the first item of the L1 array, or 'info.fv' for the fv field of the info object). This is not a full JSONPath implementation - only plain field names and numeric array indices are supported. The dp type should be set to the type of the extracted value, not 'json'. DPs using this are automatically read-only."
+                                    "description": "A dot-separated path used to extract a single value from a DP whose raw value is a JSON-encoded object or array (e.g. 'L1.0' for the first item of the L1 array, or 'info.fv' for the fv field of the info object). This is not a full JSONPath implementation - only plain field names and numeric array indices are supported. The dp type should be set to the type of the extracted value, not 'json'. DPs using this are read-only unless json_writable is set."
+                                },
+                                "json_writable": {
+                                    "type": "boolean",
+                                    "description": "Allow writing a DP that uses json_path. The current JSON value is read, only the field at json_path is replaced, and the whole JSON string is sent back to the device."
                                 },
                                 "unit": {
                                     "type": "string",
