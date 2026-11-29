@@ -435,23 +435,23 @@ entities:
       - id: 106
         type: string
         name: value
-  - entity: sensor
+  - entity: select
     name: Charging mode
     icon: "mdi:ev-station"
-    class: enum
     dps:
       - id: 151
         type: integer
         optional: true
-        name: sensor
+        name: option
         json_path: m
+        json_writable: true
         mapping:
           - dps_val: 0
-            value: immediate
+            value: Immediate
           - dps_val: 1
-            value: delayed
+            value: Delayed
           - dps_val: 2
-            value: scheduled
+            value: Scheduled
       - id: 151
         type: string
         optional: true
