@@ -313,7 +313,7 @@ For base64 and hex types, set this to true if you need to extract a signed integ
 
 *Optional.*
 
-For a dp whose underlying raw value (typically from another dp of `json` type sharing the same `id`) is a JSON-encoded object or array, this extracts a single value from it using a dot-separated path, eg `L1.0` for the first item of an `L1` array, or `info.fv` for the `fv` field of an `info` object. This is not a full JSONPath implementation - only plain dot-separated field names and numeric array indices are supported, no wildcards, filters or slices. The `type` of the dp should be set to the type of the extracted value (not `json`). Dps using `json_path` are read-only by default, since the device only accepts the whole underlying value, not the individual field. Set `json_writable` (below) to allow writing.
+For a dp whose underlying raw value (typically from another dp of `json` type sharing the same `id`) is a JSON-encoded object or array, this extracts a single value from it using a dot-separated path, eg `L1.0` for the first item of an `L1` array, `-1` for the last item of an array, or `info.fv` for the `fv` field of an `info` object. Negative array indices count from the end, as in Python. This is not a full JSONPath implementation - only plain dot-separated field names and numeric array indices are supported, no wildcards, filters or slices. The `type` of the dp should be set to the type of the extracted value (not `json`). Dps using `json_path` are read-only by default, since the device only accepts the whole underlying value, not the individual field. Set `json_writable` (below) to allow writing.
 
 ### `json_writable`
 

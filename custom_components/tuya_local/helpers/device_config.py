@@ -1265,6 +1265,8 @@ def _json_key(container, part):
             idx = int(part)
         except ValueError:
             return None
+        if idx < 0:
+            idx += len(container)
         return idx if 0 <= idx < len(container) else None
     if isinstance(container, dict) and part in container:
         return part

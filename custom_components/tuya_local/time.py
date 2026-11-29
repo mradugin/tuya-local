@@ -98,8 +98,18 @@ class TuyaLocalTime(TuyaLocalEntity, TimeEntity):
         return (MIDNIGHT + delta).time()
 
     async def async_set_value(self, value: time):
-        """Set the number."""
+        """Set the time."""
         settings = {}
+        if self._hms_dps:
+            hms = _format_hms(value, self._hms_dps.get_value(self._device))
+            _LOGGER.info("%s setting time to %s", self._config.config_id, hms)
+            settings.update(
+                self._hms_dps.get_values_to_set(self._device, hms, settings)
+            )
+            if not (self._hour_dps or self._minute_dps or self._second_dps):
+                await self._device.async_set_properties(settings)
+                return
+
         hours = value.hour
         minutes = value.minute
         seconds = value.second
@@ -132,3 +142,20 @@ class TuyaLocalTime(TuyaLocalEntity, TimeEntity):
             )
 
         await self._device.async_set_properties(settings)
+
+
+def _format_hms(value: time, current) -> str:
+    """Format value as an hms string, following the layout of the current
+    value reported by the device ("hh:mm" if unknown)."""
+    if isinstance(current, str):
+        if ":" in current:
+            if current.count(":") == 2:
+                return value.strftime("%H:%M:%S")
+            return value.strftime("%H:%M")
+        if len(current) > 4:
+            return value.strftime("%H%M%S")
+        if len(current) > 2:
+            return value.strftime("%H%M")
+        if current:
+            return value.strftime("%H")
+    return value.strftime("%H:%M")

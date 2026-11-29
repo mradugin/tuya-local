@@ -884,6 +884,24 @@ def test_getting_value_with_json_path_array_index(mocker):
     assert cfg.get_value(mock_device) == 227.0
 
 
+def test_getting_value_with_json_path_negative_index(mocker):
+    """Test that a negative index counts from the end of a json array."""
+    mock_entity = mocker.MagicMock()
+    mock_config = {
+        "id": "1",
+        "name": "test",
+        "type": "integer",
+        "json_path": "-1",
+    }
+    mock_device = mocker.MagicMock()
+    mock_device.get_property.return_value = "[6, 8, 10, 13, 16]"
+    cfg = TuyaDpsConfig(mock_entity, mock_config)
+    assert cfg.get_value(mock_device) == 16
+    mock_config["json_path"] = "-6"
+    cfg = TuyaDpsConfig(mock_entity, mock_config)
+    assert cfg.get_value(mock_device) is None
+
+
 def test_getting_value_with_json_path_missing(mocker):
     """Test that get_value returns None when the json_path is not found."""
     mock_entity = mocker.MagicMock()
