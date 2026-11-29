@@ -467,6 +467,20 @@ entities:
         optional: true
         name: delay
         json_path: dt
+  - entity: number
+    name: Charging delay
+    category: config
+    icon: "mdi:timer-outline"
+    dps:
+      - id: 151
+        type: integer
+        optional: true
+        name: value
+        json_path: dt
+        json_writable: true
+        range:
+          min: 0
+          max: 1440
   - entity: text
     name: Charge mode
     category: config
